@@ -50,7 +50,7 @@ class parser {
 
 public:
     parser(std::string file_name, std::string delim = ss::default_delimiter)
-        : file_name_{std::move(file_name)}, reader_{file_name_, delim} {
+        : file_name_{std::move(file_name)}, reader_{file_name_, validate_delimiter(std::move(delim))} {
         if (reader_.file_) {
             read_line();
             if constexpr (ignore_header) {
@@ -67,7 +67,7 @@ public:
     parser(const char* const csv_data_buffer, size_t csv_data_size,
            const std::string& delim = ss::default_delimiter)
         : file_name_{"CSV data buffer"},
-          reader_{csv_data_buffer, csv_data_size, delim} {
+          reader_{csv_data_buffer, csv_data_size, validate_delimiter(delim)} {
         if (csv_data_buffer) {
             read_line();
             if constexpr (ignore_header) {
