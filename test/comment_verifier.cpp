@@ -33,10 +33,14 @@ void test_multiple_markers_and_header_mapping() {
     require(parser.header() == std::vector<std::string>{"name", "value"},
             "header must be the first non-comment line");
     require(parser.line() == 2, "line() must count skipped physical lines");
+    require(parser.position() == csv.find("name"),
+            "position() must include bytes from skipped preamble comments");
     require(parser.field_exists("name"), "field_exists must use the non-comment header");
     require(!parser.field_exists("missing"), "unknown header field must remain absent");
     parser.use_fields("name", "value");
     require(parser.line() == 4, "use_fields must advance past the header and comment");
+    require(parser.position() == csv.find("alpha"),
+            "position() must include bytes from comments between records");
     require(parser.get_next<std::string, int>() ==
                 std::tuple<std::string, int>{"alpha", 1},
             "first data row mismatch");
