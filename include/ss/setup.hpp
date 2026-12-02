@@ -77,8 +77,8 @@ public:
 template <char C>
 struct quote : matcher<C> {};
 
-template <char C>
-struct comment : matcher<C> {};
+template <char... Cs>
+struct comment : matcher<Cs...> {};
 
 template <char... Cs>
 struct trim : matcher<Cs...> {};
@@ -261,6 +261,10 @@ public:
 private:
 #define ASSERT_MSG "cannot have the same match character in multiple matchers"
     static_assert(!matches_intersect<escape, quote>(), ASSERT_MSG);
+    static_assert(!matches_intersect<comment, quote>(),
+                  "comment characters cannot overlap quote characters");
+    static_assert(!matches_intersect<comment, escape>(),
+                  "comment characters cannot overlap escape characters");
 
     constexpr static auto quote_trim_intersect =
         matches_intersect_union<quote, trim_left, trim_right>();
