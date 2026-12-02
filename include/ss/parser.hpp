@@ -9,6 +9,7 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <stdexcept>
 #include <vector>
 
 namespace ss {
@@ -34,6 +35,18 @@ class parser {
 
     using header_splitter = ss::splitter<
         ss::filter_not_t<ss::is_instance_of_multiline, Options...>>;
+
+    static std::string validate_delimiter(std::string delim) {
+        if constexpr (comment::enabled) {
+            for (const auto marker : comment::matches) {
+                if (marker != '\\0' && delim.find(marker) != std::string::npos) {
+                    throw std::invalid_argument{
+                        "comment characters cannot overlap delimiter characters"};
+                }
+            }
+        }
+        return delim;
+    }
 
 public:
     parser(std::string file_name, std::string delim = ss::default_delimiter)
