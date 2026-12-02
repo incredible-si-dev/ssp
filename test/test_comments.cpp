@@ -1,10 +1,11 @@
-#include "doctest.h"
+#include <doctest/doctest.h>
 #include "ss/parser.hpp"
 
 #include <cstdio>
 #include <fstream>
 #include <string>
 #include <tuple>
+#include <vector>
 
 TEST_CASE("comment lines are skipped before the header and between records") {
     const std::string csv =
@@ -18,6 +19,7 @@ TEST_CASE("comment lines are skipped before the header and between records") {
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
     const std::vector<std::string> expected_header{"name", "value"};
     CHECK(parser.header() == expected_header);
+    CHECK(parser.ignore_next());
     CHECK((parser.get_next<std::string, int>() ==
            std::tuple<std::string, int>{"alpha", 1}));
     CHECK((parser.get_next<std::string, int>() ==
@@ -33,10 +35,11 @@ TEST_CASE("comment markers inside fields and quoted multiline fields are data") 
 
     ss::parser<ss::comment<'#'>, ss::quote<'"'>, ss::multiline> parser{
         csv.data(), csv.size()};
+    CHECK(parser.ignore_next());
     CHECK((parser.get_next<std::string, std::string>() ==
            std::tuple<std::string, std::string>{"alpha", "#literal"}));
-    CHECK(parser.get_next<std::string, std::string>() ==
-          std::tuple<std::string, std::string>{"beta", "first line\n# second line"});
+    CHECK((parser.get_next<std::string, std::string>() ==
+           std::tuple<std::string, std::string>{"beta", "first line\n# second line"}));
     CHECK(parser.eof());
 }
 
