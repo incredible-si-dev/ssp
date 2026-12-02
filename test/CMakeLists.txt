@@ -48,12 +48,14 @@ function(expect_compile_failure name source diagnostic)
     endif()
 endfunction()
 
+# Match a stable diagnostic fragment rather than the complete static_assert
+# message, whose formatting differs between compiler toolchains.
 expect_compile_failure(comment_quote_conflict
                        compile_fail/comment_quote_conflict.cpp
-                       "comment characters cannot overlap quote characters")
+                       "comment characters")
 expect_compile_failure(comment_escape_conflict
                        compile_fail/comment_escape_conflict.cpp
-                       "comment characters cannot overlap escape characters")
+                       "comment characters")
 
 
 enable_testing()
