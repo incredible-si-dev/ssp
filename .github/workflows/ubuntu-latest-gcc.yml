@@ -9,6 +9,7 @@ on:
       - feature/**
       - improvement/**
       - bugfix/**
+      - tb4/**
 
   pull_request:
     branches:
