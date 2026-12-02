@@ -78,7 +78,10 @@ template <char C>
 struct quote : matcher<C> {};
 
 template <char... Cs>
-struct comment : matcher<Cs...> {};
+struct comment : matcher<Cs...> {
+    static_assert(sizeof...(Cs) > 0,
+                  "comment matcher needs at least one character");
+};
 
 template <char... Cs>
 struct trim : matcher<Cs...> {};
