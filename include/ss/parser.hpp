@@ -1089,7 +1089,7 @@ private:
     std::vector<std::string> header_;
     std::string raw_header_;
     bool eof_{false};
-    bool header_pending_{!ignore_header};
+    bool header_pending_{false};
 };
 
 } /* namespace ss */
