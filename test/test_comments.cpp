@@ -16,11 +16,12 @@ TEST_CASE("comment lines are skipped before the header and between records") {
         "beta,2\n";
 
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
-    CHECK(parser.header() == std::vector<std::string>{"name", "value"});
-    CHECK(parser.get_next<std::string, int>() ==
-          std::tuple<std::string, int>{"alpha", 1});
-    CHECK(parser.get_next<std::string, int>() ==
-          std::tuple<std::string, int>{"beta", 2});
+    const std::vector<std::string> expected_header{"name", "value"};
+    CHECK(parser.header() == expected_header);
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"alpha", 1}));
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"beta", 2}));
     CHECK(parser.eof());
 }
 
@@ -32,8 +33,8 @@ TEST_CASE("comment markers inside fields and quoted multiline fields are data") 
 
     ss::parser<ss::comment<'#'>, ss::quote<'"'>, ss::multiline> parser{
         csv.data(), csv.size()};
-    CHECK(parser.get_next<std::string, std::string>() ==
-          std::tuple<std::string, std::string>{"alpha", "#literal"});
+    CHECK((parser.get_next<std::string, std::string>() ==
+           std::tuple<std::string, std::string>{"alpha", "#literal"}));
     CHECK(parser.get_next<std::string, std::string>() ==
           std::tuple<std::string, std::string>{"beta", "first line\n# second line"});
     CHECK(parser.eof());
@@ -48,10 +49,10 @@ TEST_CASE("comment option works with ignore_header and file input") {
 
     {
         ss::parser<ss::comment<'#'>, ss::ignore_header> parser{path};
-        CHECK(parser.get_next<std::string, int>() ==
-              std::tuple<std::string, int>{"first", 1});
-        CHECK(parser.get_next<std::string, int>() ==
-              std::tuple<std::string, int>{"second", 2});
+        CHECK((parser.get_next<std::string, int>() ==
+               std::tuple<std::string, int>{"first", 1}));
+        CHECK((parser.get_next<std::string, int>() ==
+               std::tuple<std::string, int>{"second", 2}));
         CHECK(parser.eof());
     }
     std::remove(path.c_str());
