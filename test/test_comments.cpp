@@ -77,6 +77,75 @@ TEST_CASE("comment-only input reaches EOF cleanly") {
     CHECK(parser.eof());
 }
 
+
+TEST_CASE("multiple comment markers are supported") {
+    const std::string csv =
+        "# first comment\n"
+        "; second comment\n"
+        "name,value\n"
+        "# row comment\n"
+        "alpha,1\n"
+        "; another row comment\n"
+        "beta,2\n";
+
+    ss::parser<ss::comment<'#', ';'>> parser{csv.data(), csv.size()};
+    CHECK((parser.header() == std::vector<std::string>{"name", "value"}));
+    CHECK(parser.ignore_next());
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"alpha", 1}));
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"beta", 2}));
+    CHECK(parser.eof());
+}
+
+TEST_CASE("header selection and errors retain physical line numbers") {
+    const std::string csv =
+        "# preamble one\n"
+        "; preamble two\n"
+        "name,value\n"
+        "# record comment\n"
+        "alpha,not-an-integer\n";
+
+    ss::parser<ss::comment<'#', ';'>, ss::string_error> parser{
+        csv.data(), csv.size()};
+    CHECK(parser.line() == 2);
+    parser.use_fields("name", "value");
+    CHECK_FALSE(parser.eof());
+    std::ignore = parser.get_next<std::string, int>();
+    CHECK_FALSE(parser.valid());
+    CHECK(parser.error_msg().find("5:") != std::string::npos);
+}
+
+TEST_CASE("trim does not turn an indented marker into a comment") {
+    const std::string csv =
+        "name\n"
+        "  # this is data\n"
+        "# this is a comment\n";
+
+    ss::parser<ss::comment<'#'>, ss::trim<' '>> parser{csv.data(),
+                                                        csv.size()};
+    CHECK(parser.ignore_next());
+    CHECK(parser.get_next<std::string>() == "# this is data");
+    CHECK(parser.eof());
+}
+
+TEST_CASE("ignore_empty and a final comment without newline work together") {
+    const std::string csv =
+        "name,value\n"
+        "\n"
+        "# comment one\n"
+        "alpha,1\n"
+        "\n"
+        "; final comment without newline";
+
+    ss::parser<ss::comment<'#', ';'>, ss::ignore_empty> parser{
+        csv.data(), csv.size()};
+    CHECK(parser.ignore_next());
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"alpha", 1}));
+    CHECK(parser.eof());
+}
+
 TEST_CASE("without the comment option, marker-prefixed rows remain ordinary data") {
     const std::string csv = "#ordinary\nvalue\n";
     ss::parser parser{csv.data(), csv.size()};
