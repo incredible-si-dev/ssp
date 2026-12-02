@@ -39,7 +39,7 @@ class parser {
     static std::string validate_delimiter(std::string delim) {
         if constexpr (comment::enabled) {
             for (const auto marker : comment::matches) {
-                if (marker != '\\0' && delim.find(marker) != std::string::npos) {
+                if (marker != '\0' && delim.find(marker) != std::string::npos) {
                     throw std::invalid_argument{
                         "comment characters cannot overlap delimiter characters"};
                 }
