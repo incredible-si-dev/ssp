@@ -82,6 +82,6 @@ TEST_CASE("without the comment option, marker-prefixed rows remain ordinary data
     ss::parser parser{csv.data(), csv.size()};
     CHECK(parser.header() == std::vector<std::string>{"#ordinary"});
     CHECK(parser.ignore_next());
-    CHECK(parser.get_next<std::string>() == std::tuple<std::string>{"value"});
+    CHECK(parser.get_next<std::string>() == "value");
     CHECK(parser.eof());
 }
