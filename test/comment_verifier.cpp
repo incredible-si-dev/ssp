@@ -76,6 +76,23 @@ void test_string_error_physical_line() {
             "conversion error must report the physical line number");
 }
 
+
+void test_syntax_error_physical_line() {
+    const std::string csv =
+        "name\\n"
+        "# skipped physical line\\n"
+        "\\"unterminated";
+
+    ss::parser<ss::comment<'#'>, ss::quote<'\\"'>, ss::multiline,
+               ss::string_error>
+        parser{csv.data(), csv.size()};
+    require(parser.ignore_next(), "unterminated record missing");
+    std::ignore = parser.get_next<std::string>();
+    require(!parser.valid(), "unterminated quote should be reported");
+    require(parser.error_msg().find("3:") != std::string::npos,
+            "syntax error must report the physical line number");
+}
+
 void test_multiline_and_trim_semantics() {
     const std::string multiline =
         "name,value\n"
@@ -182,6 +199,7 @@ void test_empty_lines_final_comment_and_delimiter_conflict() {
 int main() {
     test_multiple_markers_and_header_mapping();
     test_string_error_physical_line();
+    test_syntax_error_physical_line();
     test_multiline_and_trim_semantics();
     test_ignore_header_file_input();
     test_empty_lines_final_comment_and_delimiter_conflict();
