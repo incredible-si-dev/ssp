@@ -47,7 +47,7 @@ TEST_CASE("comment option works with ignore_header and file input") {
     const std::string path = "ssp_comment_test.csv";
     {
         std::ofstream out{path, std::ios::binary};
-        out << "# comment\nfirst,1\n# skipped\nsecond,2\n";
+        out << "# comment\nname,value\nfirst,1\n# skipped\nsecond,2\n";
     }
 
     {
