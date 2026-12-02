@@ -202,5 +202,6 @@ int main() {
     test_syntax_error_physical_line();
     test_multiline_and_trim_semantics();
     test_ignore_header_file_input();
+    test_blank_records_and_physical_offsets();
     test_empty_lines_final_comment_and_delimiter_conflict();
 }
