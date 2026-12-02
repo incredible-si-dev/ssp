@@ -96,7 +96,8 @@ public:
     }
 
     bool ignore_next() {
-        return reader_.read_next();
+        read_line();
+        return !eof_;
     }
 
     template <typename T, typename... Ts>
@@ -244,7 +245,9 @@ public:
         reader_.next_line_converter_.set_column_mapping(column_mappings,
                                                         header_.size());
 
-        if (line() == 0) {
+        // The constructor has already buffered the header, regardless of
+        // how many comment lines preceded it.
+        if (!eof_) {
             ignore_next();
         }
     }
