@@ -286,7 +286,7 @@ A physical line is a comment only when its first character matches one of the co
 
 Comment lines are skipped before the header and between records for both file and buffer input. The first non-comment line is used as the header, including when using `header()`, `use_fields()`, or `ignore_header`. Skipped comments still count toward physical line numbers and error locations. Comment detection happens before trimming; it also works with CRLF input and a final comment line without a trailing newline. Empty-line handling remains controlled by `ss::ignore_empty`.
 
-Comment characters must not overlap configured quote or escape characters; such configurations fail at compile time. Since the delimiter is supplied as a runtime constructor argument, a conflict with a custom delimiter cannot be checked by `static_assert`; it is rejected with `std::invalid_argument` when the parser is constructed.
+Comment characters must not overlap configured quote or escape characters; such configurations fail at compile time. Since the delimiter is supplied as a runtime constructor argument, a conflict with a custom delimiter cannot be checked by `static_assert`; it is rejected with `std::invalid_argument` when the parser is constructed.\n\nThe offline regression verifier can be run with `bash test/run_comment_verifier.sh`; it checks both modular and single-header builds without downloading test dependencies.
 
 ### Empty lines
 Empty lines can be ignored by defining **`ss::ignore_empty`** within the setup parameters:
