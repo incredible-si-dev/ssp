@@ -1,4 +1,8 @@
+#ifdef SSP_USE_SINGLE_HEADER
+#include "../ssp.hpp"
+#else
 #include "ss/parser.hpp"
+#endif
 
 #include <cstdio>
 #include <fstream>
