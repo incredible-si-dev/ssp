@@ -44,6 +44,19 @@ void test_multiple_markers_and_header_mapping() {
                 std::tuple<std::string, int>{"beta", 2},
             "second data row mismatch");
     require(parser.eof(), "parser should reach EOF");
+
+    const std::string remap_csv =
+        "# preamble\\n"
+        "Int,String\\n"
+        "1,one\\n"
+        "2,two\\n";
+    ss::parser<ss::comment<'#'>> remap{remap_csv.data(), remap_csv.size()};
+    remap.use_fields("Int");
+    require(remap.get_next<int>() == 1, "initial field mapping mismatch");
+    remap.use_fields("String");
+    require(remap.get_next<std::string>() == "two",
+            "changing fields must not skip the next record");
+    require(remap.eof(), "remapped parser should reach EOF");
 }
 
 void test_string_error_physical_line() {
