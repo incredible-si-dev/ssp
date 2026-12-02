@@ -400,7 +400,6 @@ template <class T, class U>
 
 } /* namespace ss */
 
-
 namespace ss {
 
 ////////////////
@@ -420,7 +419,6 @@ public:
 };
 
 } /* namespace ss */
-
 
 
 namespace ss {
@@ -497,7 +495,6 @@ struct member_wrapper<R T::*> {
     constexpr bool has_m_##method##_t = has_m_##method<T>::value;
 
 } /* namespace ss */
-
 
 namespace ss {
 
@@ -624,7 +621,6 @@ struct ne {
 };
 
 } /* namespace ss */
-
 
 #if !__unix__
 #include <array>
@@ -770,7 +766,6 @@ using ssize_t = intptr_t;
 }
 
 } /* namespace ss */
-
 
 namespace ss {
 
@@ -1073,7 +1068,6 @@ template <typename... Options>
 struct setup<std::tuple<Options...>> : setup<Options...> {};
 
 } /* namespace ss */
-
 
 namespace ss {
 
@@ -1555,7 +1549,6 @@ private:
 } /* namespace ss */
 
 
-
 #ifndef SSP_DISABLE_FAST_FLOAT
 #else
 #endif
@@ -1805,7 +1798,6 @@ template <>
 }
 
 } /* namespace ss */
-
 
 namespace ss {
 INIT_HAS_METHOD(tied)
@@ -2297,7 +2289,6 @@ private:
 };
 
 } /* namespace ss */
-
 
 
 namespace ss {
@@ -3360,4 +3351,3 @@ private:
 };
 
 } /* namespace ss */
-
