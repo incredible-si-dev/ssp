@@ -859,6 +859,14 @@ private:
 
                 size = remove_eol(next_line_buffer_, ssize);
 
+                if constexpr (setup<Options...>::comment::enabled) {
+                    if (size > 0 &&
+                        setup<Options...>::comment::match(next_line_buffer_[0])) {
+                        size = 0;
+                        continue;
+                    }
+                }
+
                 if constexpr (!ignore_empty) {
                     break;
                 }
