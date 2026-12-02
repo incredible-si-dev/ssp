@@ -79,11 +79,11 @@ void test_string_error_physical_line() {
 
 void test_syntax_error_physical_line() {
     const std::string csv =
-        "name\\n"
-        "# skipped physical line\\n"
-        "\\"unterminated";
+        "name\n"
+        "# skipped physical line\n"
+        "\"unterminated";
 
-    ss::parser<ss::comment<'#'>, ss::quote<'\\"'>, ss::multiline,
+    ss::parser<ss::comment<'#'>, ss::quote<'"'>, ss::multiline,
                ss::string_error>
         parser{csv.data(), csv.size()};
     require(parser.ignore_next(), "unterminated record missing");
