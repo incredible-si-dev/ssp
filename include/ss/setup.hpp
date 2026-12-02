@@ -77,6 +77,9 @@ public:
 template <char C>
 struct quote : matcher<C> {};
 
+template <char C>
+struct comment : matcher<C> {};
+
 template <char... Cs>
 struct trim : matcher<Cs...> {};
 
@@ -198,7 +201,8 @@ private:
                            is_instance_of_matcher_t<Option, escape>,
                            is_instance_of_matcher_t<Option, trim>,
                            is_instance_of_matcher_t<Option, trim_left>,
-                           is_instance_of_matcher_t<Option, trim_right>> {};
+                           is_instance_of_matcher_t<Option, trim_right>,
+                           is_instance_of_matcher_t<Option, comment>> {};
 
     template <typename T>
     struct is_string_error : std::is_same<T, string_error> {};
@@ -236,10 +240,12 @@ private:
     using trim_left_only = get_matcher_t<trim_left, Options...>;
     using trim_right_only = get_matcher_t<trim_right, Options...>;
     using trim_all = get_matcher_t<trim, Options...>;
+    using comment_matcher = get_matcher_t<comment, Options...>;
 
 public:
     using quote = get_matcher_t<quote, Options...>;
     using escape = get_matcher_t<escape, Options...>;
+    using comment = comment_matcher;
 
     using trim_left =
         std::conditional_t<trim_all::enabled, trim_all, trim_left_only>;
