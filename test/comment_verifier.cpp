@@ -46,10 +46,10 @@ void test_multiple_markers_and_header_mapping() {
     require(parser.eof(), "parser should reach EOF");
 
     const std::string remap_csv =
-        "# preamble\\n"
-        "Int,String\\n"
-        "1,one\\n"
-        "2,two\\n";
+        "# preamble\n"
+        "Int,String\n"
+        "1,one\n"
+        "2,two\n";
     ss::parser<ss::comment<'#'>> remap{remap_csv.data(), remap_csv.size()};
     remap.use_fields("Int");
     require(remap.get_next<int>() == 1, "initial field mapping mismatch");
@@ -138,10 +138,10 @@ void test_ignore_header_file_input() {
 
 void test_blank_records_and_physical_offsets() {
     const std::string csv =
-        "# before\\n"
-        "name\\n"
-        "# between\\n"
-        "value\\n";
+        "# before\n"
+        "name\n"
+        "# between\n"
+        "value\n";
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
     require(parser.line() == 1, "line() must include comments before header");
     require(parser.position() == csv.find("name"),
@@ -151,7 +151,7 @@ void test_blank_records_and_physical_offsets() {
     require(parser.position() == csv.find("value"),
             "position() must point to the physical data row");
 
-    const std::string blank = "name\\n\\n# comment\\nvalue\\n";
+    const std::string blank = "name\n\n# comment\nvalue\n";
     ss::parser<ss::comment<'#'>> preserve_blank{blank.data(), blank.size()};
     require(preserve_blank.ignore_next(), "blank record should be retained");
     require(preserve_blank.get_next<std::string>().empty(),
@@ -159,7 +159,7 @@ void test_blank_records_and_physical_offsets() {
     require(preserve_blank.get_next<std::string>() == "value",
             "record after comment mismatch");
 
-    const std::string trailing = "name\\n# trailing comment without newline";
+    const std::string trailing = "name\n# trailing comment without newline";
     ss::parser<ss::comment<'#'>> trailing_comment{trailing.data(),
                                                   trailing.size()};
     require(!trailing_comment.ignore_next(),
