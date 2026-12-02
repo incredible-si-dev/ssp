@@ -105,6 +105,38 @@ void test_ignore_header_file_input() {
     std::remove(path.c_str());
 }
 
+
+void test_blank_records_and_physical_offsets() {
+    const std::string csv =
+        "# before\\n"
+        "name\\n"
+        "# between\\n"
+        "value\\n";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    require(parser.line() == 1, "line() must include comments before header");
+    require(parser.position() == csv.find("name"),
+            "position() must include bytes from skipped comments");
+    require(parser.ignore_next(), "data row missing");
+    require(parser.line() == 3, "line() must include inter-record comments");
+    require(parser.position() == csv.find("value"),
+            "position() must point to the physical data row");
+
+    const std::string blank = "name\\n\\n# comment\\nvalue\\n";
+    ss::parser<ss::comment<'#'>> preserve_blank{blank.data(), blank.size()};
+    require(preserve_blank.ignore_next(), "blank record should be retained");
+    require(preserve_blank.get_next<std::string>().empty(),
+            "blank records must remain data without ignore_empty");
+    require(preserve_blank.get_next<std::string>() == "value",
+            "record after comment mismatch");
+
+    const std::string trailing = "name\\n# trailing comment without newline";
+    ss::parser<ss::comment<'#'>> trailing_comment{trailing.data(),
+                                                  trailing.size()};
+    require(!trailing_comment.ignore_next(),
+            "ignore_next must return false after trailing comments reach EOF");
+    require(trailing_comment.eof(), "EOF state must update after skipped comments");
+}
+
 void test_empty_lines_final_comment_and_delimiter_conflict() {
     const std::string csv =
         "name,value\r\n"
