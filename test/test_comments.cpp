@@ -156,6 +156,30 @@ TEST_CASE("comment markers cannot overlap the runtime delimiter") {
         std::invalid_argument);
 }
 
+
+TEST_CASE("empty lines remain records unless ignore_empty is enabled") {
+    const std::string csv = "name\\n\\n# comment\\nvalue\\n";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    CHECK(parser.ignore_next());
+    CHECK(parser.get_next<std::string>().empty());
+    CHECK(parser.get_next<std::string>() == "value");
+    CHECK(parser.eof());
+}
+
+TEST_CASE("line and position count skipped physical comment lines") {
+    const std::string csv =
+        "# before\\n"
+        "name\\n"
+        "# between\\n"
+        "value\\n";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    CHECK(parser.line() == 1);
+    CHECK(parser.position() == csv.find("name"));
+    CHECK(parser.ignore_next());
+    CHECK(parser.line() == 3);
+    CHECK(parser.position() == csv.find("value"));
+}
+
 TEST_CASE("without the comment option, marker-prefixed rows remain ordinary data") {
     const std::string csv = "#ordinary\nvalue\n";
     ss::parser parser{csv.data(), csv.size()};
