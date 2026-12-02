@@ -1,4 +1,4 @@
-#include <doctest/doctest.h>
+#include "test_helpers.hpp"
 #include "ss/parser.hpp"
 
 #include <cstdio>
@@ -59,4 +59,29 @@ TEST_CASE("comment option works with ignore_header and file input") {
         CHECK(parser.eof());
     }
     std::remove(path.c_str());
+}
+
+TEST_CASE("comment lines support CRLF and a final record without a newline") {
+    const std::string csv = "# comment\r\n#\r\nname,value\r\n# skipped\r\nlast,7";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    CHECK((parser.header() == std::vector<std::string>{"name", "value"}));
+    CHECK(parser.ignore_next());
+    CHECK((parser.get_next<std::string, int>() ==
+           std::tuple<std::string, int>{"last", 7}));
+    CHECK(parser.eof());
+}
+
+TEST_CASE("comment-only input reaches EOF cleanly") {
+    const std::string csv = "# one\n# two\n# three\n";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    CHECK(parser.eof());
+}
+
+TEST_CASE("without the comment option, marker-prefixed rows remain ordinary data") {
+    const std::string csv = "#ordinary\nvalue\n";
+    ss::parser parser{csv.data(), csv.size()};
+    CHECK(parser.header() == std::vector<std::string>{"#ordinary"});
+    CHECK(parser.ignore_next());
+    CHECK(parser.get_next<std::string>() == std::tuple<std::string>{"value"});
+    CHECK(parser.eof());
 }
