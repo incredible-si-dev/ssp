@@ -10,6 +10,7 @@
 #include <exception>
 #include <functional>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -400,6 +401,7 @@ template <class T, class U>
 
 } /* namespace ss */
 
+
 namespace ss {
 
 ////////////////
@@ -419,6 +421,7 @@ public:
 };
 
 } /* namespace ss */
+
 
 
 namespace ss {
@@ -495,6 +498,7 @@ struct member_wrapper<R T::*> {
     constexpr bool has_m_##method##_t = has_m_##method<T>::value;
 
 } /* namespace ss */
+
 
 namespace ss {
 
@@ -621,6 +625,7 @@ struct ne {
 };
 
 } /* namespace ss */
+
 
 #if !__unix__
 #include <array>
@@ -767,6 +772,7 @@ using ssize_t = intptr_t;
 
 } /* namespace ss */
 
+
 namespace ss {
 
 ////////////////
@@ -842,8 +848,8 @@ public:
 template <char C>
 struct quote : matcher<C> {};
 
-template <char C>
-struct comment : matcher<C> {};
+template <char... Cs>
+struct comment : matcher<Cs...> {};
 
 template <char... Cs>
 struct trim : matcher<Cs...> {};
@@ -1026,6 +1032,10 @@ public:
 private:
 #define ASSERT_MSG "cannot have the same match character in multiple matchers"
     static_assert(!matches_intersect<escape, quote>(), ASSERT_MSG);
+    static_assert(!matches_intersect<comment, quote>(),
+                  "comment characters cannot overlap quote characters");
+    static_assert(!matches_intersect<comment, escape>(),
+                  "comment characters cannot overlap escape characters");
 
     constexpr static auto quote_trim_intersect =
         matches_intersect_union<quote, trim_left, trim_right>();
@@ -1068,6 +1078,7 @@ template <typename... Options>
 struct setup<std::tuple<Options...>> : setup<Options...> {};
 
 } /* namespace ss */
+
 
 namespace ss {
 
@@ -1549,6 +1560,7 @@ private:
 } /* namespace ss */
 
 
+
 #ifndef SSP_DISABLE_FAST_FLOAT
 #else
 #endif
@@ -1798,6 +1810,7 @@ template <>
 }
 
 } /* namespace ss */
+
 
 namespace ss {
 INIT_HAS_METHOD(tied)
@@ -2291,6 +2304,7 @@ private:
 } /* namespace ss */
 
 
+
 namespace ss {
 
 template <typename... Options>
@@ -2315,9 +2329,21 @@ class parser {
     using header_splitter = ss::splitter<
         ss::filter_not_t<ss::is_instance_of_multiline, Options...>>;
 
+    static std::string validate_delimiter(std::string delim) {
+        if constexpr (comment::enabled) {
+            for (const auto marker : comment::matches) {
+                if (marker != '\\0' && delim.find(marker) != std::string::npos) {
+                    throw std::invalid_argument{
+                        "comment characters cannot overlap delimiter characters"};
+                }
+            }
+        }
+        return delim;
+    }
+
 public:
     parser(std::string file_name, std::string delim = ss::default_delimiter)
-        : file_name_{std::move(file_name)}, reader_{file_name_, delim} {
+        : file_name_{std::move(file_name)}, reader_{file_name_, validate_delimiter(std::move(delim))} {
         if (reader_.file_) {
             read_line();
             if constexpr (ignore_header) {
@@ -2334,7 +2360,7 @@ public:
     parser(const char* const csv_data_buffer, size_t csv_data_size,
            const std::string& delim = ss::default_delimiter)
         : file_name_{"CSV data buffer"},
-          reader_{csv_data_buffer, csv_data_size, delim} {
+          reader_{csv_data_buffer, csv_data_size, validate_delimiter(delim)} {
         if (csv_data_buffer) {
             read_line();
             if constexpr (ignore_header) {
@@ -2376,7 +2402,8 @@ public:
     }
 
     bool ignore_next() {
-        return reader_.read_next();
+        read_line();
+        return !eof_;
     }
 
     template <typename T, typename... Ts>
@@ -2524,7 +2551,9 @@ public:
         reader_.next_line_converter_.set_column_mapping(column_mappings,
                                                         header_.size());
 
-        if (line() == 0) {
+        // The constructor has already buffered the header, regardless of
+        // how many comment lines preceded it.
+        if (!eof_) {
             ignore_next();
         }
     }
@@ -3351,3 +3380,4 @@ private:
 };
 
 } /* namespace ss */
+
