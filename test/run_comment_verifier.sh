@@ -43,7 +43,7 @@ fi
 grep -q "comment characters cannot overlap quote characters" "$TMP/quote-single.log"
 
 echo "[6/7] Check single-header escape conflict is rejected at compile time"
-if "$CXX" -std=c++17 -DSSP_USE_SINGLE_HEADER -c "$ROOT/test/compile_fail/comment_escape_conflict.cpp" \\
+if "$CXX" -std=c++17 -DSSP_USE_SINGLE_HEADER -c "$ROOT/test/compile_fail/comment_escape_conflict.cpp" \
     -o "$TMP/escape-conflict-single.o" >"$TMP/escape-single.log" 2>&1; then
     echo "ERROR: single-header comment/escape conflict unexpectedly compiled" >&2
     exit 1
