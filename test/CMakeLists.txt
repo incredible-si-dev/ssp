@@ -35,7 +35,6 @@ function(expect_compile_failure name source diagnostic)
     try_compile(compiled
         "${CMAKE_CURRENT_BINARY_DIR}/${name}"
         "${CMAKE_CURRENT_SOURCE_DIR}/${source}"
-        "${name}"
         CMAKE_FLAGS
             "-DCMAKE_CXX_STANDARD=17"
             "-DCMAKE_CXX_STANDARD_REQUIRED=ON"
