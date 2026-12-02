@@ -2308,6 +2308,7 @@ class parser {
     constexpr static auto throw_on_error = setup<Options...>::throw_on_error;
 
     using multiline = typename setup<Options...>::multiline;
+    using comment = typename setup<Options...>::comment;
     using error_type = std::conditional_t<string_error, std::string, bool>;
 
     constexpr static bool escaped_multiline_enabled =
@@ -3148,9 +3149,9 @@ private:
 
                 size = remove_eol(next_line_buffer_, ssize);
 
-                if constexpr (setup<Options...>::comment::enabled) {
+                if constexpr (comment::enabled) {
                     if (size > 0 &&
-                        setup<Options...>::comment::match(next_line_buffer_[0])) {
+                        comment::match(next_line_buffer_[0])) {
                         size = 0;
                         continue;
                     }
