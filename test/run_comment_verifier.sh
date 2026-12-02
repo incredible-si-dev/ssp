@@ -8,12 +8,12 @@ trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
 cd "$ROOT"
 
-echo "[1/5] Build and run modular-header verifier"
+echo "[1/7] Build and run modular-header verifier"
 "$CXX" -std=c++17 -DSSP_DISABLE_FAST_FLOAT -I"$ROOT/include" \
     "$ROOT/test/comment_verifier.cpp" -o "$TMP/modular"
 "$TMP/modular"
 
-echo "[2/5] Build and run single-header verifier"
+echo "[2/7] Build and run single-header verifier"
 "$CXX" -std=c++17 -DSSP_USE_SINGLE_HEADER \
     "$ROOT/test/comment_verifier.cpp" -o "$TMP/single-header"
 "$TMP/single-header"
@@ -35,7 +35,7 @@ fi
 grep -q "comment characters cannot overlap escape characters" "$TMP/escape.log"
 
 echo "[5/7] Check single-header quote conflict is rejected at compile time"
-if "$CXX" -std=c++17 -DSSP_USE_SINGLE_HEADER -c "$ROOT/test/compile_fail/comment_quote_conflict.cpp" \\
+if "$CXX" -std=c++17 -DSSP_USE_SINGLE_HEADER -c "$ROOT/test/compile_fail/comment_quote_conflict.cpp" \
     -o "$TMP/quote-conflict-single.o" >"$TMP/quote-single.log" 2>&1; then
     echo "ERROR: single-header comment/quote conflict unexpectedly compiled" >&2
     exit 1
