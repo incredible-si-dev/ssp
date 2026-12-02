@@ -150,7 +150,9 @@ TEST_CASE("ignore_empty and a final comment without newline work together") {
 TEST_CASE("comment markers cannot overlap the runtime delimiter") {
     const std::string csv = "a;b\\n1;2\\n";
     CHECK_THROWS_AS(
-        ss::parser<ss::comment<';'>>{csv.data(), csv.size(), ";"},
+        ([&] {
+            ss::parser<ss::comment<';'>> parser{csv.data(), csv.size(), ";"};
+        }()),
         std::invalid_argument);
 }
 
