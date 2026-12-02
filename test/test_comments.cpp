@@ -148,7 +148,7 @@ TEST_CASE("ignore_empty and a final comment without newline work together") {
 
 
 TEST_CASE("comment markers cannot overlap the runtime delimiter") {
-    const std::string csv = "a;b\\n1;2\\n";
+    const std::string csv = "a;b\n1;2\n";
     CHECK_THROWS_AS(
         ([&] {
             ss::parser<ss::comment<';'>> parser{csv.data(), csv.size(), ";"};
@@ -158,7 +158,7 @@ TEST_CASE("comment markers cannot overlap the runtime delimiter") {
 
 
 TEST_CASE("empty lines remain records unless ignore_empty is enabled") {
-    const std::string csv = "name\\n\\n# comment\\nvalue\\n";
+    const std::string csv = "name\n\n# comment\nvalue\n";
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
     CHECK(parser.ignore_next());
     CHECK(parser.get_next<std::string>().empty());
@@ -168,10 +168,10 @@ TEST_CASE("empty lines remain records unless ignore_empty is enabled") {
 
 TEST_CASE("line and position count skipped physical comment lines") {
     const std::string csv =
-        "# before\\n"
-        "name\\n"
-        "# between\\n"
-        "value\\n";
+        "# before\n"
+        "name\n"
+        "# between\n"
+        "value\n";
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
     CHECK(parser.line() == 1);
     CHECK(parser.position() == csv.find("name"));
@@ -183,10 +183,10 @@ TEST_CASE("line and position count skipped physical comment lines") {
 
 TEST_CASE("use_fields skips only the pending header, not later records") {
     const std::string csv =
-        "# preamble\\n"
-        "Int,String\\n"
-        "1,one\\n"
-        "2,two\\n";
+        "# preamble\n"
+        "Int,String\n"
+        "1,one\n"
+        "2,two\n";
     ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
     parser.use_fields("Int");
     CHECK(parser.get_next<int>() == 1);
