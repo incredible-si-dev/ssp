@@ -109,6 +109,7 @@ public:
     }
 
     bool ignore_next() {
+        header_pending_ = false;
         read_line();
         return !eof_;
     }
@@ -258,9 +259,9 @@ public:
         reader_.next_line_converter_.set_column_mapping(column_mappings,
                                                         header_.size());
 
-        // The constructor has already buffered the header, regardless of
-        // how many comment lines preceded it.
-        if (!eof_) {
+        // Consume the buffered header exactly once. Its physical line may
+        // be greater than one when comment lines precede it.
+        if (header_pending_ && !eof_) {
             ignore_next();
         }
     }
@@ -1084,6 +1085,7 @@ private:
     std::vector<std::string> header_;
     std::string raw_header_;
     bool eof_{false};
+    bool header_pending_{!ignore_header};
 };
 
 } /* namespace ss */
