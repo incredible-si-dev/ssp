@@ -273,6 +273,14 @@ ss::parser p{file_name, "--"};
 ```
 *Note, the delimiter can consist of multiple characters but the parser is slightly faster when using single character delimiters.*
 
+### Comment lines
+
+Comment lines can be skipped by defining **`ss::comment`** with the character that marks the beginning of a comment. A comment marker is recognized only as the first character of a physical line, so markers inside fields and quoted multiline values remain data. This works with both file and buffer input, and comments are skipped before the header is read as well as between records.
+
+```cpp
+ss::parser<ss::comment<'#'>> p{file_name};
+```
+
 ### Empty lines
 Empty lines can be ignored by defining **`ss::ignore_empty`** within the setup parameters:
 ```cpp
