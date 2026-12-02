@@ -180,6 +180,21 @@ TEST_CASE("line and position count skipped physical comment lines") {
     CHECK(parser.position() == csv.find("value"));
 }
 
+
+TEST_CASE("use_fields skips only the pending header, not later records") {
+    const std::string csv =
+        "# preamble\\n"
+        "Int,String\\n"
+        "1,one\\n"
+        "2,two\\n";
+    ss::parser<ss::comment<'#'>> parser{csv.data(), csv.size()};
+    parser.use_fields("Int");
+    CHECK(parser.get_next<int>() == 1);
+    parser.use_fields("String");
+    CHECK(parser.get_next<std::string>() == "two");
+    CHECK(parser.eof());
+}
+
 TEST_CASE("without the comment option, marker-prefixed rows remain ordinary data") {
     const std::string csv = "#ordinary\nvalue\n";
     ss::parser parser{csv.data(), csv.size()};
