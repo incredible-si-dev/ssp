@@ -2354,6 +2354,7 @@ public:
                 ignore_next();
             } else {
                 raw_header_ = reader_.get_buffer();
+                header_pending_ = !eof_;
             }
         } else {
             handle_error_file_not_open();
@@ -2371,6 +2372,7 @@ public:
                 ignore_next();
             } else {
                 raw_header_ = reader_.get_buffer();
+                header_pending_ = !eof_;
             }
         } else {
             handle_error_null_buffer();
@@ -2428,6 +2430,7 @@ public:
     template <typename T, typename... Ts>
     [[nodiscard]] no_void_validator_tup_t<T, Ts...> get_next() {
         if (!eof_) {
+            header_pending_ = false;
             if constexpr (throw_on_error) {
                 try {
                     reader_.parse();
@@ -3382,7 +3385,7 @@ private:
     std::vector<std::string> header_;
     std::string raw_header_;
     bool eof_{false};
-    bool header_pending_{!ignore_header};
+    bool header_pending_{false};
 };
 
 } /* namespace ss */
