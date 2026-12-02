@@ -50,7 +50,8 @@ class parser {
 
 public:
     parser(std::string file_name, std::string delim = ss::default_delimiter)
-        : file_name_{std::move(file_name)}, reader_{file_name_, validate_delimiter(std::move(delim))} {
+        : file_name_{std::move(file_name)},
+          reader_{file_name_, validate_delimiter(std::move(delim))} {
         if (reader_.file_) {
             read_line();
             if constexpr (ignore_header) {
