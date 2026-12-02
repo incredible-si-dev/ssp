@@ -9,6 +9,7 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <stdexcept>
 #include <vector>
 
 namespace ss {
@@ -19,6 +20,7 @@ class parser {
     constexpr static auto throw_on_error = setup<Options...>::throw_on_error;
 
     using multiline = typename setup<Options...>::multiline;
+    using comment = typename setup<Options...>::comment;
     using error_type = std::conditional_t<string_error, std::string, bool>;
 
     constexpr static bool escaped_multiline_enabled =
@@ -34,15 +36,29 @@ class parser {
     using header_splitter = ss::splitter<
         ss::filter_not_t<ss::is_instance_of_multiline, Options...>>;
 
+    static std::string validate_delimiter(std::string delim) {
+        if constexpr (comment::enabled) {
+            for (const auto marker : comment::matches) {
+                if (marker != '\0' && delim.find(marker) != std::string::npos) {
+                    throw std::invalid_argument{
+                        "comment characters cannot overlap delimiter characters"};
+                }
+            }
+        }
+        return delim;
+    }
+
 public:
     parser(std::string file_name, std::string delim = ss::default_delimiter)
-        : file_name_{std::move(file_name)}, reader_{file_name_, delim} {
+        : file_name_{std::move(file_name)},
+          reader_{file_name_, validate_delimiter(std::move(delim))} {
         if (reader_.file_) {
             read_line();
             if constexpr (ignore_header) {
                 ignore_next();
             } else {
                 raw_header_ = reader_.get_buffer();
+                header_pending_ = !eof_;
             }
         } else {
             handle_error_file_not_open();
@@ -53,13 +69,14 @@ public:
     parser(const char* const csv_data_buffer, size_t csv_data_size,
            const std::string& delim = ss::default_delimiter)
         : file_name_{"CSV data buffer"},
-          reader_{csv_data_buffer, csv_data_size, delim} {
+          reader_{csv_data_buffer, csv_data_size, validate_delimiter(delim)} {
         if (csv_data_buffer) {
             read_line();
             if constexpr (ignore_header) {
                 ignore_next();
             } else {
                 raw_header_ = reader_.get_buffer();
+                header_pending_ = !eof_;
             }
         } else {
             handle_error_null_buffer();
@@ -95,7 +112,9 @@ public:
     }
 
     bool ignore_next() {
-        return reader_.read_next();
+        header_pending_ = false;
+        read_line();
+        return !eof_;
     }
 
     template <typename T, typename... Ts>
@@ -115,6 +134,7 @@ public:
     template <typename T, typename... Ts>
     [[nodiscard]] no_void_validator_tup_t<T, Ts...> get_next() {
         if (!eof_) {
+            header_pending_ = false;
             if constexpr (throw_on_error) {
                 try {
                     reader_.parse();
@@ -243,7 +263,9 @@ public:
         reader_.next_line_converter_.set_column_mapping(column_mappings,
                                                         header_.size());
 
-        if (line() == 0) {
+        // Consume the buffered header exactly once. Its physical line may
+        // be greater than one when comment lines precede it.
+        if (header_pending_ && !eof_) {
             ignore_next();
         }
     }
@@ -859,6 +881,14 @@ private:
 
                 size = remove_eol(next_line_buffer_, ssize);
 
+                if constexpr (comment::enabled) {
+                    if (size > 0 &&
+                        comment::match(next_line_buffer_[0])) {
+                        size = 0;
+                        continue;
+                    }
+                }
+
                 if constexpr (!ignore_empty) {
                     break;
                 }
@@ -1059,6 +1089,7 @@ private:
     std::vector<std::string> header_;
     std::string raw_header_;
     bool eof_{false};
+    bool header_pending_{false};
 };
 
 } /* namespace ss */

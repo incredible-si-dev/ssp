@@ -30,9 +30,31 @@ set(DOCTEST "${FETCHCONTENT_BASE_DIR}/doctest-src")
 
 # ---- Test ----
 
+# These configurations must be rejected by setup's compile-time validation.
+# Check the compiler's exit result rather than matching diagnostic text:
+# MSVC and GCC/Clang format static_assert diagnostics differently.
+function(expect_compile_failure name source)
+    try_compile(compiled
+        "${CMAKE_CURRENT_BINARY_DIR}/${name}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${source}"
+        CMAKE_FLAGS
+            "-DCMAKE_CXX_STANDARD=17"
+            "-DCMAKE_CXX_STANDARD_REQUIRED=ON"
+        OUTPUT_VARIABLE compiler_output)
+    if(compiled)
+        message(FATAL_ERROR "${source} unexpectedly compiled")
+    endif()
+endfunction()
+
+expect_compile_failure(comment_quote_conflict
+                       compile_fail/comment_quote_conflict.cpp)
+expect_compile_failure(comment_escape_conflict
+                       compile_fail/comment_escape_conflict.cpp)
+
+
 enable_testing()
 
-foreach(name IN ITEMS test_splitter test_parser1_1 test_parser1_2
+foreach(name IN ITEMS test_comments test_splitter test_parser1_1 test_parser1_2
                       test_parser1_3 test_parser1_4 test_parser1_5
                       test_converter test_extractions test_parser2_1
                       test_parser2_2 test_parser2_3 test_parser2_4

@@ -9,6 +9,7 @@ on:
       - feature/**
       - improvement/**
       - bugfix/**
+      - tb4/**
 
   pull_request:
     branches:
@@ -57,3 +58,5 @@ jobs:
       - name: Run
         working-directory: build
         run: ctest --output-on-failure
+
+# CI trigger refresh after enabling GitHub Actions.

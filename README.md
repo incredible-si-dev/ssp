@@ -273,6 +273,23 @@ ss::parser p{file_name, "--"};
 ```
 *Note, the delimiter can consist of multiple characters but the parser is slightly faster when using single character delimiters.*
 
+### Comment lines
+
+Comment lines can be skipped by defining **`ss::comment`** in the parser options. One or more comment marker characters may be supplied:
+
+```cpp
+ss::parser<ss::comment<'#'>> p{file_name};
+ss::parser<ss::comment<'#', ';'>> p{file_name};
+```
+
+A physical line is a comment only when its first character matches one of the configured markers. Leading whitespace is significant: a line such as `  # not a comment` is data, even when trimming is enabled. Comment markers inside fields and lines continued as part of a quoted or escaped multiline field are data.
+
+Comment lines are skipped before the header and between records for both file and buffer input. The first non-comment line is used as the header, including when using `header()`, `use_fields()`, or `ignore_header`. Skipped comments still count toward physical line numbers and error locations. The existing zero-based `line()` convention is unchanged. The parser's byte `position()` also includes the bytes occupied by skipped comments. Comment detection happens before trimming; it also works with CRLF input and a final comment line without a trailing newline. Empty-line handling remains controlled by `ss::ignore_empty`.
+
+Comment characters must not overlap configured quote or escape characters; such configurations fail at compile time. Since the delimiter is supplied as a runtime constructor argument, a conflict with a custom delimiter cannot be checked by `static_assert`; it is rejected with `std::invalid_argument` when the parser is constructed.
+
+Run `sh check.sh` to execute the offline comment-feature verifier against both the modular and generated single-header distributions, including the expected compile-time configuration failures.
+
 ### Empty lines
 Empty lines can be ignored by defining **`ss::ignore_empty`** within the setup parameters:
 ```cpp

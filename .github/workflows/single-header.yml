@@ -9,6 +9,7 @@ on:
       - feature/**
       - improvement/**
       - bugfix/**
+      - tb4/**
 
   pull_request:
     branches:
@@ -49,3 +50,6 @@ jobs:
 
       - name: Single header compile check
         run: ./test/test_single_header.sh
+
+      - name: Offline comment feature verifier
+        run: sh check.sh

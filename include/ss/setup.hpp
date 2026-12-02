@@ -78,6 +78,12 @@ template <char C>
 struct quote : matcher<C> {};
 
 template <char... Cs>
+struct comment : matcher<Cs...> {
+    static_assert(sizeof...(Cs) > 0,
+                  "comment matcher needs at least one character");
+};
+
+template <char... Cs>
 struct trim : matcher<Cs...> {};
 
 template <char... Cs>
@@ -198,7 +204,8 @@ private:
                            is_instance_of_matcher_t<Option, escape>,
                            is_instance_of_matcher_t<Option, trim>,
                            is_instance_of_matcher_t<Option, trim_left>,
-                           is_instance_of_matcher_t<Option, trim_right>> {};
+                           is_instance_of_matcher_t<Option, trim_right>,
+                           is_instance_of_matcher_t<Option, comment>> {};
 
     template <typename T>
     struct is_string_error : std::is_same<T, string_error> {};
@@ -236,10 +243,12 @@ private:
     using trim_left_only = get_matcher_t<trim_left, Options...>;
     using trim_right_only = get_matcher_t<trim_right, Options...>;
     using trim_all = get_matcher_t<trim, Options...>;
+    using comment_matcher = get_matcher_t<comment, Options...>;
 
 public:
     using quote = get_matcher_t<quote, Options...>;
     using escape = get_matcher_t<escape, Options...>;
+    using comment = comment_matcher;
 
     using trim_left =
         std::conditional_t<trim_all::enabled, trim_all, trim_left_only>;
@@ -255,6 +264,10 @@ public:
 private:
 #define ASSERT_MSG "cannot have the same match character in multiple matchers"
     static_assert(!matches_intersect<escape, quote>(), ASSERT_MSG);
+    static_assert(!matches_intersect<comment, quote>(),
+                  "comment characters cannot overlap quote characters");
+    static_assert(!matches_intersect<comment, escape>(),
+                  "comment characters cannot overlap escape characters");
 
     constexpr static auto quote_trim_intersect =
         matches_intersect_union<quote, trim_left, trim_right>();

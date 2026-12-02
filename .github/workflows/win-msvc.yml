@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - os: windows-latest
+          - os: windows-2022
             vs: "Visual Studio 17 2022"
 
         build: [Debug, Release]
